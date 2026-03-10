@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+requests>=2.32.0
+faster-whisper>=1.1.0
+langchain>=0.3.0
+llama-index>=0.11.0
+pypdf>=5.0.0
+piper-tts>=1.4.1
+pathvalidate>=3.3.1

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Voice AI Agent</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar glass-panel">
+      <div class="brand">
+        <div class="brand-mark">VA</div>
+        <div>
+          <p class="eyebrow">Offline AI Console</p>
+          <h1>Voice Agent</h1>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item is-active" data-panel="chat-panel">Conversation</button>
+        <button class="nav-item" data-panel="knowledge-panel">Knowledge Base</button>
+        <button class="nav-item" data-panel="settings-panel">Settings</button>
+      </nav>
+
+      <section class="status-card">
+        <p class="section-label">Runtime</p>
+        <div class="status-grid" id="system-status">
+          <div class="status-pill">STT <span id="stt-status">...</span></div>
+          <div class="status-pill">LLM <span id="llm-status">...</span></div>
+          <div class="status-pill">RAG <span id="rag-status">...</span></div>
+          <div class="status-pill">TTS <span id="tts-status">...</span></div>
+        </div>
+      </section>
+
+      <section class="download-card">
+        <p class="section-label">History</p>
+        <button id="download-history" class="secondary-button">Download Chat</button>
+        <button id="clear-history" class="ghost-button">Clear Memory</button>
+      </section>
+    </aside>
+
+    <main class="main-stage">
+      <header class="hero glass-panel">
+        <div>
+          <p class="eyebrow">Jarvis-style local assistant</p>
+          <h2>Voice-first reasoning with local models</h2>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-chip">
+            <span>Model</span>
+            <strong id="active-model-label">llama3</strong>
+          </div>
+          <div class="meta-chip">
+            <span>Wake Word</span>
+            <strong id="wake-word-label">Hey Assistant</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="main-grid">
+        <section id="chat-panel" class="panel glass-panel panel-active">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">Conversation</p>
+              <h3>Live response stream</h3>
+            </div>
+          </div>
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="composer">
+            <textarea id="chat-input" rows="3" placeholder="Ask something, or use the microphone..."></textarea>
+            <div class="composer-actions">
+              <button type="submit" class="primary-button">Send</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="voice-column">
+          <section class="panel glass-panel voice-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">Voice Control</p>
+                <h3 id="voice-state-label">Idle</h3>
+              </div>
+              <div class="voice-actions">
+                <button id="conversation-toggle" class="secondary-button">Two-Way Mode Off</button>
+                <button id="speak-last" class="ghost-button">Speak Last Reply</button>
+              </div>
+            </div>
+            <div class="orb-stage">
+              <button id="mic-button" class="mic-orb" aria-label="Record audio">
+                <span class="mic-core"></span>
+              </button>
+              <div id="waveform" class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <p class="voice-hint">Tap once to start recording. In two-way mode, listening resumes automatically after each spoken reply.</p>
+          </section>
+
+          <section class="panel glass-panel dashboard-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-label">System Dashboard</p>
+                <h3>Local runtime health</h3>
+              </div>
+            </div>
+            <div class="dashboard-grid">
+              <article class="metric-card">
+                <span>Model Count</span>
+                <strong id="model-count">0</strong>
+              </article>
+              <article class="metric-card">
+                <span>Knowledge Files</span>
+                <strong id="knowledge-count">0</strong>
+              </article>
+              <article class="metric-card">
+                <span>Messages</span>
+                <strong id="message-count">0</strong>
+              </article>
+              <article class="metric-card">
+                <span>Status</span>
+                <strong id="overall-status">Booting</strong>
+              </article>
+            </div>
+          </section>
+        </section>
+      </section>
+
+      <section id="knowledge-panel" class="panel glass-panel hidden-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Knowledge Base</p>
+            <h3>Local document ingestion</h3>
+          </div>
+        </div>
+        <label id="dropzone" class="dropzone">
+          <input id="document-input" type="file" accept=".pdf,.txt,.md" multiple hidden>
+          <span>Drop PDF, TXT, or MD files here, or click to upload.</span>
+        </label>
+        <div id="upload-status" class="upload-status">No uploads in progress.</div>
+        <div id="document-list" class="document-list"></div>
+      </section>
+
+      <section id="settings-panel" class="panel glass-panel hidden-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Settings</p>
+            <h3>Runtime configuration</h3>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <label>
+            <span>LLM Model</span>
+            <select id="model-select"></select>
+          </label>
+          <label>
+            <span>Voice Model</span>
+            <input id="voice-model-input" type="text" placeholder="Path to Piper model">
+          </label>
+          <label>
+            <span>Wake Word</span>
+            <input id="wake-word-input" type="text" placeholder="Hey Assistant">
+          </label>
+          <label>
+            <span>System Prompt</span>
+            <textarea id="system-prompt-input" rows="5"></textarea>
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <audio id="audio-player" hidden></audio>
+  <script src="/app.js"></script>
+</body>
+</html>
